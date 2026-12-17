@@ -51,13 +51,14 @@ type DecisionRow = Record<(typeof COLUMNS)[number], string | null>;
 
 const INSERT = `INSERT INTO decisions (${COLUMNS.join(', ')}) VALUES (${COLUMNS.map(() => '?').join(', ')})`;
 
-// Superseded is final: processing an older source again must not put its decision back in force.
+// Superseded is final: processing an older source again must not put its decision back in force. A
+// link to the decision it replaced is kept too, because that one is no longer offered as a match.
+const UPSERT_RULES: Partial<Record<(typeof COLUMNS)[number], string>> = {
+  status: "IF(status = 'superseded', status, VALUES(status))",
+  supersedes: 'COALESCE(VALUES(supersedes), supersedes)',
+};
 const UPSERT = `${INSERT} ON DUPLICATE KEY UPDATE ${COLUMNS.filter((column) => column !== 'id')
-  .map((column) =>
-    column === 'status'
-      ? "status = IF(status = 'superseded', status, VALUES(status))"
-      : `${column} = VALUES(${column})`,
-  )
+  .map((column) => `${column} = ${UPSERT_RULES[column] ?? `VALUES(${column})`}`)
   .join(', ')}`;
 
 export class DecisionStore {

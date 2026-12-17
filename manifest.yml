@@ -17,6 +17,8 @@ modules:
       name: Precedent
       tools:
         - hello-world
+        - find-decisions
+        - capture-decisions
   action:
     - key: hello-world
       name: Precedent hello world
@@ -29,6 +31,42 @@ modules:
           type: string
           required: false
           description: Optional text to echo back
+    - key: find-decisions
+      name: Find decisions
+      function: findDecisions
+      actionVerb: GET
+      description: >-
+        Searches decisions the team has already made. Use before proposing or changing architecture,
+        dependencies or conventions. Active decisions are in force.
+      inputs:
+        text:
+          title: Text
+          type: string
+          required: false
+          description: Words that must all appear in the decision. One or two keywords work best.
+        scopeTag:
+          title: Topic
+          type: string
+          required: false
+          description: A technology, service or component, such as redis
+        status:
+          title: Status
+          type: string
+          required: false
+          description: active, superseded or contested. Leave empty for all.
+    - key: capture-decisions
+      name: Capture decisions
+      function: captureDecisions
+      actionVerb: CREATE
+      description: >-
+        Reads one Confluence page or the comments on one Jira issue, and saves the decisions found.
+        Safe to repeat on the same source.
+      inputs:
+        source:
+          title: Source
+          type: string
+          required: true
+          description: Confluence page URL or ID, or Jira issue URL or key
   sql:
     - key: main
       engine: mysql
@@ -54,11 +92,20 @@ modules:
   function:
     - key: helloWorld
       handler: index.helloWorld
+    - key: findDecisions
+      handler: index.findDecisions
+    - key: captureDecisions
+      handler: index.captureDecisions
+      timeoutSeconds: 55
     - key: enqueueMigrations
       handler: index.enqueueMigrations
     - key: runMigrations
       handler: index.runMigrations
       timeoutSeconds: 900
+permissions:
+  scopes:
+    - read:page:confluence
+    - read:jira-work
 app:
   # Needed for apps with a rovo:mcp module from 5 January 2027, but the schema in Forge CLI 16.2.0
   # still rejects it. Uncomment once `forge lint` accepts it.
