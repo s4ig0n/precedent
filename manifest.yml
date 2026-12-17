@@ -32,6 +32,10 @@ modules:
   sql:
     - key: main
       engine: mysql
+  llm:
+    - key: main
+      model:
+        - claude
   trigger:
     # The upgrade event fires on major versions only. The schedule below covers minor releases.
     - key: installed-or-upgraded

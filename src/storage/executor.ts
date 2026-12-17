@@ -23,6 +23,6 @@ export const forgeSqlExecutor: SqlExecutor = {
       .prepare<UpdateQueryResponse>(statement)
       .bindParams(...params)
       .execute();
-    return (result.rows).affectedRows;
+    return result.rows.affectedRows;
   },
 };
