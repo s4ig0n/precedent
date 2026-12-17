@@ -48,3 +48,21 @@ To call Precedent from a coding agent, see [Connect an MCP client](docs/connect-
 
 Confluence is the required product and Jira is optional. Both share one installation, and so one
 decision database.
+
+## Building on this
+
+| To do this                             | Use                                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| Know what a decision looks like        | `Decision` in `src/types/decision.ts`, described in [docs](docs/decision-record.md)    |
+| Give the Rovo agent a tool             | Add `find-decisions` or `capture-decisions` to the agent's `actions` in `manifest.yml` |
+| Read decisions from a resolver or page | `findDecisions({ text, scopeTag, status })` in `src/actions/find-decisions.ts`         |
+| Load decisions from a page or issue    | `captureDecisions({ source })` in `src/actions/capture-decisions.ts`                   |
+| Query storage directly                 | `DecisionStore`, then always `filterVisible` before showing results to anyone          |
+
+Both actions return `{ error }` with a message that is safe to show when something goes wrong.
+
+How extraction works, in short: a page or issue is split into numbered passages, a model cites the
+passages that state decisions, and each record's ID is a hash of its source and passage. Running it
+again on the same source updates records instead of duplicating them. See
+[the LLM route](docs/llm-route.md) for the model choice and costs, and
+[the demo script](docs/demo-script.md) for the story.
