@@ -11,6 +11,12 @@ modules:
         - Check that Precedent is connected
       actions:
         - hello-world
+  # Tools that external MCP clients can call. A site admin must switch each one on (docs/connect-mcp.md).
+  rovo:mcp:
+    - key: precedent-mcp
+      name: Precedent
+      tools:
+        - hello-world
   action:
     - key: hello-world
       name: Precedent hello world
@@ -27,6 +33,12 @@ modules:
     - key: helloWorld
       handler: index.helloWorld
 app:
+  # Needed for apps with a rovo:mcp module from 5 January 2027, but the schema in Forge CLI 16.2.0
+  # still rejects it. Uncomment once `forge lint` accepts it.
+  # rovo:
+  #   tag: precdnt
+  #   description: Finds past team decisions and checks new plans against them
+  #   keywords: [decisions, precedent, architecture]
   # One installation spans both products, so they share a single decision database.
   # The required product cannot be changed once the app has been installed.
   compatibility:

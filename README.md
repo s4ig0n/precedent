@@ -34,5 +34,7 @@ forge install              # choose Confluence, then your site
 forge install              # choose Jira, to connect it to the same installation
 ```
 
+To call Precedent from a coding agent, see [Connect an MCP client](docs/connect-mcp.md).
+
 Confluence is the required product and Jira is optional. Both share one installation, and so one
 decision database.
