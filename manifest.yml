@@ -1,0 +1,40 @@
+modules:
+  # Starter agent from the Forge Rovo template. Replace the prompt and starters as the agent is built out.
+  rovo:agent:
+    - key: precedent-agent
+      name: Precedent
+      description: Answers questions about the decisions your team has already made
+      prompt: |
+        You help software teams recall the decisions they have already made.
+        Use the hello-world action when the user asks you to check that Precedent is connected.
+      conversationStarters:
+        - Check that Precedent is connected
+      actions:
+        - hello-world
+  action:
+    - key: hello-world
+      name: Precedent hello world
+      function: helloWorld
+      actionVerb: GET
+      description: Checks that Precedent is installed and reachable, and echoes a short message back.
+      inputs:
+        message:
+          title: Message
+          type: string
+          required: false
+          description: Optional text to echo back
+  function:
+    - key: helloWorld
+      handler: index.helloWorld
+app:
+  # One installation spans both products, so they share a single decision database.
+  # The required product cannot be changed once the app has been installed.
+  compatibility:
+    confluence:
+      required: true
+    jira:
+      required: false
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
