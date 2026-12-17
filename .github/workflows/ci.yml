@@ -11,6 +11,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      tidb:
+        image: pingcap/tidb:v8.5.3
+        ports:
+          - 4000:4000
+    env:
+      TEST_DATABASE_URL: mysql://root@127.0.0.1:4000/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

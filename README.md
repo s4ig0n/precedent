@@ -24,6 +24,16 @@ npm run check
 | `npm test`          | Vitest                       |
 | `npm run format`    | Rewrite files with Prettier  |
 
+### Database tests
+
+Forge SQL runs on TiDB, so the storage tests run against a real one. They are skipped locally unless
+`TEST_DATABASE_URL` is set. CI always runs them.
+
+```sh
+docker run -d --name precedent-tidb -p 127.0.0.1:4000:4000 pingcap/tidb:v8.5.3
+TEST_DATABASE_URL=mysql://root@127.0.0.1:4000/ npm test
+```
+
 ## Deploy
 
 ```sh

@@ -29,9 +29,32 @@ modules:
           type: string
           required: false
           description: Optional text to echo back
+  sql:
+    - key: main
+      engine: mysql
+  trigger:
+    # The upgrade event fires on major versions only. The schedule below covers minor releases.
+    - key: installed-or-upgraded
+      function: enqueueMigrations
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+  scheduledTrigger:
+    - key: daily-schema-check
+      function: enqueueMigrations
+      interval: day
+  consumer:
+    - key: schema-migrations
+      queue: schema-migrations
+      function: runMigrations
   function:
     - key: helloWorld
       handler: index.helloWorld
+    - key: enqueueMigrations
+      handler: index.enqueueMigrations
+    - key: runMigrations
+      handler: index.runMigrations
+      timeoutSeconds: 900
 app:
   # Needed for apps with a rovo:mcp module from 5 January 2027, but the schema in Forge CLI 16.2.0
   # still rejects it. Uncomment once `forge lint` accepts it.
