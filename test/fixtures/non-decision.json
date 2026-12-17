@@ -1,0 +1,28 @@
+{
+  "description": "A status update and instructions, with nothing decided.",
+  "page": {
+    "id": "1001",
+    "status": "current",
+    "title": "Release notes 4.2",
+    "spaceId": "55",
+    "authorId": "acc-priya",
+    "ownerId": "acc-priya",
+    "createdAt": "2026-10-03T09:15:00.000Z",
+    "version": {
+      "number": 2,
+      "createdAt": "2026-10-03T10:00:00.000Z"
+    },
+    "body": {
+      "atlas_doc_format": {
+        "representation": "atlas_doc_format",
+        "value": "{\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Version 4.2 shipped on Tuesday. Error rates are down 12%.\"}]}, {\"type\": \"heading\", \"attrs\": {\"level\": 2}, \"content\": [{\"type\": \"text\", \"text\": \"How to roll back\"}]}, {\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Run the rollback job in the deploy pipeline.\"}]}]}"
+      }
+    },
+    "_links": {
+      "webui": "/spaces/ENG/pages/1001/Notes",
+      "base": "https://example.atlassian.net/wiki"
+    }
+  },
+  "modelDecisions": [],
+  "expected": []
+}

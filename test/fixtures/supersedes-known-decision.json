@@ -1,0 +1,50 @@
+{
+  "description": "A new page replaces a decision that was recorded from another source.",
+  "page": {
+    "id": "1001",
+    "status": "current",
+    "title": "Cache review",
+    "spaceId": "55",
+    "authorId": "acc-priya",
+    "ownerId": "acc-priya",
+    "createdAt": "2026-12-01T09:15:00.000Z",
+    "version": {
+      "number": 2,
+      "createdAt": "2026-12-01T10:00:00.000Z"
+    },
+    "body": {
+      "atlas_doc_format": {
+        "representation": "atlas_doc_format",
+        "value": "{\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"We now allow Redis in checkout. This replaces the October decision against it.\"}]}]}"
+      }
+    },
+    "_links": {
+      "webui": "/spaces/ENG/pages/1001/Notes",
+      "base": "https://example.atlassian.net/wiki"
+    }
+  },
+  "known": [
+    {
+      "statement": "Do not add Redis to the checkout service.",
+      "date": "2026-10-03"
+    }
+  ],
+  "modelDecisions": [
+    {
+      "block": "B1",
+      "statement": "Redis is allowed in the checkout service.",
+      "rationale": "",
+      "scopeTags": ["redis", "checkout"],
+      "status": "active",
+      "supersedes": "K1"
+    }
+  ],
+  "expected": [
+    {
+      "statement": "Redis is allowed in the checkout service.",
+      "status": "active",
+      "date": "2026-12-01",
+      "supersedesKnown": 0
+    }
+  ]
+}

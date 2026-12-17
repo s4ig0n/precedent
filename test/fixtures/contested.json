@@ -1,0 +1,75 @@
+{
+  "description": "A decision was made, but a teammate still disagrees and it is unresolved.",
+  "issue": {
+    "id": "2001",
+    "key": "PAY-42",
+    "fields": {
+      "summary": "Monorepo move"
+    }
+  },
+  "comments": [
+    {
+      "id": "3001",
+      "author": {
+        "accountId": "acc-priya"
+      },
+      "created": "2026-10-08T11:00:00.000+0000",
+      "updated": "2026-10-08T11:00:00.000+0000",
+      "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decided: all services move to the monorepo."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "3002",
+      "author": {
+        "accountId": "acc-ashvin"
+      },
+      "created": "2026-10-09T11:00:00.000+0000",
+      "updated": "2026-10-09T11:00:00.000+0000",
+      "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "I don't agree. Mobile builds would take twice as long, and we have not settled that."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "modelDecisions": [
+    {
+      "block": "B1",
+      "statement": "Move all services to the monorepo.",
+      "rationale": "",
+      "scopeTags": ["monorepo", "builds"],
+      "status": "contested"
+    }
+  ],
+  "expected": [
+    {
+      "statement": "Move all services to the monorepo.",
+      "status": "contested",
+      "owner": "acc-priya",
+      "date": "2026-10-08"
+    }
+  ]
+}

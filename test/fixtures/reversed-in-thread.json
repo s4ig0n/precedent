@@ -1,0 +1,114 @@
+{
+  "description": "A later comment reverses a decision made earlier on the same issue.",
+  "issue": {
+    "id": "2001",
+    "key": "PAY-42",
+    "fields": {
+      "summary": "Queue for invoices"
+    }
+  },
+  "comments": [
+    {
+      "id": "3001",
+      "author": {
+        "accountId": "acc-priya"
+      },
+      "created": "2026-09-10T11:00:00.000+0000",
+      "updated": "2026-09-10T11:00:00.000+0000",
+      "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision: we will use RabbitMQ for invoice jobs."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "3002",
+      "author": {
+        "accountId": "acc-ashvin"
+      },
+      "created": "2026-09-20T11:00:00.000+0000",
+      "updated": "2026-09-20T11:00:00.000+0000",
+      "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Any update on this?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "3003",
+      "author": {
+        "accountId": "acc-priya"
+      },
+      "created": "2026-10-12T11:00:00.000+0000",
+      "updated": "2026-10-12T11:00:00.000+0000",
+      "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "We are reversing this. Invoice jobs will use SQS because nobody can run RabbitMQ on call."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "modelDecisions": [
+    {
+      "block": "B1",
+      "statement": "Use RabbitMQ for invoice jobs.",
+      "rationale": "",
+      "scopeTags": ["rabbitmq", "invoices"],
+      "status": "active"
+    },
+    {
+      "block": "B3",
+      "statement": "Use SQS for invoice jobs.",
+      "rationale": "Nobody can run RabbitMQ on call.",
+      "scopeTags": ["sqs", "invoices"],
+      "status": "active",
+      "supersedes": "B1"
+    }
+  ],
+  "expected": [
+    {
+      "statement": "Use RabbitMQ for invoice jobs.",
+      "status": "superseded",
+      "date": "2026-09-10",
+      "sourceType": "jira_comment",
+      "sourceUrl": "https://example.atlassian.net/browse/PAY-42?focusedCommentId=3001"
+    },
+    {
+      "statement": "Use SQS for invoice jobs.",
+      "status": "active",
+      "date": "2026-10-12",
+      "supersedesIndex": 0,
+      "sourceUrl": "https://example.atlassian.net/browse/PAY-42?focusedCommentId=3003"
+    }
+  ]
+}

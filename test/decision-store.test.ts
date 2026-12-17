@@ -1,39 +1,22 @@
-import { createConnection, type Connection, type ResultSetHeader } from 'mysql2/promise';
+import type { Connection } from 'mysql2/promise';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DecisionStore, toPublicDecision } from '../src/storage/decision-store';
-import type { SqlExecutor, SqlParam } from '../src/storage/executor';
 import { MIGRATIONS } from '../src/storage/schema';
 import { storedDecision } from './helpers';
+import { databaseUrl, openDatabase } from './tidb';
 
-// Forge SQL runs on TiDB, so these tests use a real TiDB (see the README). They are skipped when
-// TEST_DATABASE_URL is not set. CI always sets it.
-const url = process.env.TEST_DATABASE_URL;
 const ID_A = 'a'.repeat(64);
 const ID_B = 'b'.repeat(64);
 const ID_C = 'c'.repeat(64);
 
-describe.skipIf(!url)('DecisionStore on TiDB', () => {
+describe.skipIf(!databaseUrl)('DecisionStore on TiDB', () => {
   let connection: Connection;
   let store: DecisionStore;
 
   beforeAll(async () => {
-    connection = await createConnection({ uri: url, dateStrings: true });
-    await connection.query('DROP DATABASE IF EXISTS precedent_test');
-    await connection.query('CREATE DATABASE precedent_test');
-    await connection.query('USE precedent_test');
-    for (const { statement } of MIGRATIONS) await connection.query(statement);
-
-    const db: SqlExecutor = {
-      async query<Row>(statement: string, params: SqlParam[] = []) {
-        const [rows] = await connection.execute(statement, params);
-        return rows as Row[];
-      },
-      async run(statement: string, params: SqlParam[] = []) {
-        const [result] = await connection.execute<ResultSetHeader>(statement, params);
-        return result.affectedRows;
-      },
-    };
-    store = new DecisionStore(db);
+    const database = await openDatabase('precedent_store_test');
+    connection = database.connection;
+    store = new DecisionStore(database.db);
   }, 60_000);
 
   beforeEach(async () => {
@@ -74,6 +57,12 @@ describe.skipIf(!url)('DecisionStore on TiDB', () => {
     await store.markSuperseded(ID_A);
     await store.upsert(storedDecision({ rationale: 'Updated' }));
     expect(await store.get(ID_A)).toMatchObject({ status: 'superseded', rationale: 'Updated' });
+  });
+
+  it('keeps the link to a replaced decision when a later upsert omits it', async () => {
+    await store.upsert(storedDecision({ supersedes: ID_B }));
+    await store.upsert(storedDecision());
+    expect(await store.get(ID_A)).toMatchObject({ supersedes: ID_B });
   });
 
   it('filters by words, tags, status and document, newest first', async () => {

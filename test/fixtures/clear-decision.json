@@ -1,0 +1,49 @@
+{
+  "description": "A decision stated plainly in prose, with a reason, an owner and a date.",
+  "page": {
+    "id": "1001",
+    "status": "current",
+    "title": "Checkout caching",
+    "spaceId": "55",
+    "authorId": "acc-priya",
+    "ownerId": "acc-priya",
+    "createdAt": "2026-10-03T09:15:00.000Z",
+    "version": {
+      "number": 2,
+      "createdAt": "2026-10-05T10:00:00.000Z"
+    },
+    "body": {
+      "atlas_doc_format": {
+        "representation": "atlas_doc_format",
+        "value": "{\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"heading\", \"attrs\": {\"level\": 2}, \"content\": [{\"type\": \"text\", \"text\": \"Outcome\"}]}, {\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"On 3 October we decided not to add Redis to the checkout service. \"}, {\"type\": \"mention\", \"attrs\": {\"id\": \"acc-ashvin\", \"text\": \"@Ashvin Rao\"}}, {\"type\": \"text\", \"text\": \" owns this.\"}]}, {\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"We cannot take on another stateful service this quarter, so we will use the existing Postgres cache table.\"}]}]}"
+      }
+    },
+    "_links": {
+      "webui": "/spaces/ENG/pages/1001/Notes",
+      "base": "https://example.atlassian.net/wiki"
+    }
+  },
+  "modelDecisions": [
+    {
+      "block": "B2",
+      "statement": "Do not add Redis to the checkout service; use the existing Postgres cache table.",
+      "rationale": "The team cannot take on another stateful service this quarter.",
+      "scopeTags": ["Redis", "checkout", "Caching"],
+      "status": "active",
+      "ownerName": "@Ashvin Rao",
+      "date": "2026-10-03"
+    }
+  ],
+  "expected": [
+    {
+      "statement": "Do not add Redis to the checkout service; use the existing Postgres cache table.",
+      "rationale": "The team cannot take on another stateful service this quarter.",
+      "owner": "acc-ashvin",
+      "date": "2026-10-03",
+      "scopeTags": ["caching", "checkout", "redis"],
+      "status": "active",
+      "sourceType": "confluence_page",
+      "sourceUrl": "https://example.atlassian.net/wiki/spaces/ENG/pages/1001/Notes"
+    }
+  ]
+}

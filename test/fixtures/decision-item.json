@@ -1,0 +1,44 @@
+{
+  "description": "Confluence decision items: one decided, one still undecided.",
+  "page": {
+    "id": "1001",
+    "status": "current",
+    "title": "API guild",
+    "spaceId": "55",
+    "authorId": "acc-priya",
+    "ownerId": "acc-priya",
+    "createdAt": "2026-10-03T09:15:00.000Z",
+    "version": {
+      "number": 2,
+      "createdAt": "2026-10-03T10:00:00.000Z"
+    },
+    "body": {
+      "atlas_doc_format": {
+        "representation": "atlas_doc_format",
+        "value": "{\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Attendees: Priya, Ashvin\"}]}, {\"type\": \"decisionList\", \"attrs\": {\"localId\": \"list\"}, \"content\": [{\"type\": \"decisionItem\", \"attrs\": {\"localId\": \"d0\", \"state\": \"DECIDED\"}, \"content\": [{\"type\": \"text\", \"text\": \"All public APIs use cursor pagination\"}]}, {\"type\": \"decisionItem\", \"attrs\": {\"localId\": \"d1\", \"state\": \"UNDECIDED\"}, \"content\": [{\"type\": \"text\", \"text\": \"Whether to drop XML support\"}]}]}]}"
+      }
+    },
+    "_links": {
+      "webui": "/spaces/ENG/pages/1001/Notes",
+      "base": "https://example.atlassian.net/wiki"
+    }
+  },
+  "modelDecisions": [
+    {
+      "block": "B2",
+      "statement": "All public APIs use cursor pagination.",
+      "rationale": "",
+      "scopeTags": ["api", "pagination"],
+      "status": "active"
+    }
+  ],
+  "expected": [
+    {
+      "statement": "All public APIs use cursor pagination.",
+      "owner": "acc-priya",
+      "date": "2026-10-03",
+      "status": "active",
+      "sourceType": "confluence_decision"
+    }
+  ]
+}

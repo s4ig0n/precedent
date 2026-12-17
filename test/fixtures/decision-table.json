@@ -1,0 +1,54 @@
+{
+  "description": "Decisions kept as rows of a table, as in many decision log templates.",
+  "page": {
+    "id": "1001",
+    "status": "current",
+    "title": "Decision log",
+    "spaceId": "55",
+    "authorId": "acc-priya",
+    "ownerId": "acc-priya",
+    "createdAt": "2026-01-05T09:15:00.000Z",
+    "version": {
+      "number": 2,
+      "createdAt": "2026-08-02T10:00:00.000Z"
+    },
+    "body": {
+      "atlas_doc_format": {
+        "representation": "atlas_doc_format",
+        "value": "{\"type\": \"doc\", \"version\": 1, \"content\": [{\"type\": \"table\", \"content\": [{\"type\": \"tableRow\", \"content\": [{\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Date\"}]}]}, {\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Decision\"}]}]}, {\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Why\"}]}]}]}, {\"type\": \"tableRow\", \"content\": [{\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"2026-07-14\"}]}]}, {\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Use Terraform for all infrastructure\"}]}]}, {\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"One reviewable workflow\"}]}]}]}, {\"type\": \"tableRow\", \"content\": [{\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"2026-08-02\"}]}]}, {\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Keep feature flags in LaunchDarkly\"}]}]}, {\"type\": \"tableCell\", \"content\": [{\"type\": \"paragraph\", \"content\": [{\"type\": \"text\", \"text\": \"Already paid for\"}]}]}]}]}]}"
+      }
+    },
+    "_links": {
+      "webui": "/spaces/ENG/pages/1001/Notes",
+      "base": "https://example.atlassian.net/wiki"
+    }
+  },
+  "modelDecisions": [
+    {
+      "block": "B2",
+      "statement": "Use Terraform for all infrastructure.",
+      "rationale": "One reviewable workflow",
+      "scopeTags": ["terraform", "infrastructure"],
+      "status": "active",
+      "date": "2026-07-14"
+    },
+    {
+      "block": "B3",
+      "statement": "Keep feature flags in LaunchDarkly.",
+      "rationale": "Already paid for",
+      "scopeTags": ["feature-flags"],
+      "status": "active",
+      "date": "2026-08-02"
+    }
+  ],
+  "expected": [
+    {
+      "statement": "Use Terraform for all infrastructure.",
+      "date": "2026-07-14"
+    },
+    {
+      "statement": "Keep feature flags in LaunchDarkly.",
+      "date": "2026-08-02"
+    }
+  ]
+}
