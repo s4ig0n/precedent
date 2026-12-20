@@ -144,7 +144,7 @@ modules:
     - key: main
       engine: mysql
   llm:
-    - key: main
+    - key: precedent-llm
       model:
         - claude
   trigger:
@@ -165,23 +165,18 @@ modules:
   function:
     - key: checkIssue
       handler: index.checkIssueAction
-      timeoutSeconds: 55
     - key: checkPlan
       handler: index.checkPlanAction
-      timeoutSeconds: 55
     - key: findDecisions
       handler: index.findDecisionsAction
     - key: indexDecisions
       handler: index.indexDecisionsAction
-      timeoutSeconds: 55
     - key: captureDecisions
       handler: index.captureDecisions
-      timeoutSeconds: 55
     - key: helloWorld
       handler: index.helloWorld
     - key: issuePanelResolver
       handler: index.issuePanelResolver
-      timeoutSeconds: 55
     - key: enqueueMigrations
       handler: index.enqueueMigrations
     - key: runMigrations
@@ -198,6 +193,13 @@ permissions:
     - read:jira-work
     - search:confluence
 app:
+  # Required for apps with a rovo:mcp module from 5 January 2027.
+  rovo:
+    tag: precdnt
+    description: Finds past team decisions and checks new plans against them
+    keywords: [decisions, precedent, architecture]
+  # One installation spans both products, so they share a single decision database.
+  # The required product cannot be changed once the app has been installed.
   compatibility:
     confluence:
       required: true
