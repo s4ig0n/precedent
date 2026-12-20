@@ -49,20 +49,38 @@ To call Precedent from a coding agent, see [Connect an MCP client](docs/connect-
 Confluence is the required product and Jira is optional. Both share one installation, and so one
 decision database.
 
-## Building on this
+## What it does
 
-| To do this                             | Use                                                                                    |
-| -------------------------------------- | -------------------------------------------------------------------------------------- |
-| Know what a decision looks like        | `Decision` in `src/types/decision.ts`, described in [docs](docs/decision-record.md)    |
-| Give the Rovo agent a tool             | Add `find-decisions` or `capture-decisions` to the agent's `actions` in `manifest.yml` |
-| Read decisions from a resolver or page | `findDecisions({ text, scopeTag, status })` in `src/actions/find-decisions.ts`         |
-| Load decisions from a page or issue    | `captureDecisions({ source })` in `src/actions/capture-decisions.ts`                   |
-| Query storage directly                 | `DecisionStore`, then always `filterVisible` before showing results to anyone          |
+| Where            | What                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| Jira issue panel | **Past decisions** shows the decisions an issue conflicts with, each with a reason and link |
+| Rovo agent       | Checks the open issue, answers "what did we decide about X?", and indexes decision pages    |
+| MCP tools        | `check-plan`, `check-issue`, `find-decisions` and `capture-decisions`, for coding agents    |
 
-Both actions return `{ error }` with a message that is safe to show when something goes wrong.
+Decisions come from Confluence pages and Jira issues labelled `decision` or `adr`. Ask the agent to
+"index our decision pages", or capture one page or issue by name.
 
-How extraction works, in short: a page or issue is split into numbered passages, a model cites the
-passages that state decisions, and each record's ID is a hash of its source and passage. Running it
-again on the same source updates records instead of duplicating them. See
-[the LLM route](docs/llm-route.md) for the model choice and costs, and
-[the demo script](docs/demo-script.md) for the story.
+## How it works
+
+1. **Extraction.** A page or issue is split into numbered passages, a model cites the passages that
+   state decisions, and each record's ID is a hash of its source and passage. Running it again
+   updates records instead of duplicating them. Decisions recorded with Confluence's decision
+   element are always kept, and struck-through ones are marked superseded.
+2. **Checking.** The issue or plan is compared with every decision in force that the user can see.
+   The model reports conflicts and related decisions with a reason. If the model is unavailable, a
+   keyword match runs instead and only reports decisions as possibly related.
+3. **Permissions.** Everything is read as the signed-in user, and every result is checked against
+   its source before it is shown. A decision from a page someone cannot open never reaches them.
+
+See [the LLM route](docs/llm-route.md) for the model choice and costs, and
+[the decision record](docs/decision-record.md) for the stored shape.
+
+| Code             | Purpose                                                    |
+| ---------------- | ---------------------------------------------------------- |
+| `src/extractor/` | Passages, model extraction, stable IDs, saving             |
+| `src/checker/`   | Conflict check, keyword fallback, topic search             |
+| `src/services/`  | Check, search and index, filtered to what the user can see |
+| `src/actions/`   | Rovo actions and MCP tools                                 |
+| `src/resolvers/` | Backend for the issue panel                                |
+| `src/frontend/`  | The issue panel (UI Kit)                                   |
+| `src/storage/`   | Forge SQL schema, migrations and queries                   |

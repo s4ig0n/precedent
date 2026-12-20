@@ -1,59 +1,110 @@
 modules:
-  # Starter agent from the Forge Rovo template. Replace the prompt and starters as the agent is built out.
   rovo:agent:
     - key: precedent-agent
       name: Precedent
-      description: Answers questions about the decisions your team has already made
+      description: Checks work against the decisions your team has already made
       prompt: |
-        You help software teams recall the decisions they have already made.
-        Use the hello-world action when the user asks you to check that Precedent is connected.
+        You are Precedent. You help a software team stay consistent with the decisions it has already
+        made, such as architecture decision records in Confluence and decisions recorded on Jira issues.
+
+        When the user asks whether an issue conflicts with past decisions, use check-issue. If they are
+        viewing an issue and give no key, call it without one. For a plan, design or pull request
+        description pasted as text, use check-plan.
+
+        When the user asks what the team decided about a topic, use find-decisions with a short topic.
+
+        When the user asks you to index or refresh decisions, use index-decisions. To read one page or
+        issue they name, use capture-decisions.
+
+        How to answer:
+        - Lead with the result: which decisions conflict, or that none do.
+        - For each conflict, name the source by its title, quote the decision, give the reason, and
+          include the source link. Mention the decision date.
+        - Keep related decisions short, after the conflicts.
+        - If the result says it used keyword matching, say the model was unavailable and that the
+          matches are only possibly related.
+        - Never invent a decision. Only report decisions returned by the actions.
+        - Superseded decisions are history, not rules. Say what replaced them when that is known.
+        - Use plain language. No headings for short answers.
       conversationStarters:
-        - Check that Precedent is connected
+        - Check this issue against past decisions
+        - What did we decide about caching?
+        - Index our decision pages
       actions:
-        - hello-world
+        - check-issue
+        - check-plan
+        - find-decisions
+        - index-decisions
+        - capture-decisions
   # Tools that external MCP clients can call. A site admin must switch each one on (docs/connect-mcp.md).
   rovo:mcp:
     - key: precedent-mcp
       name: Precedent
       tools:
-        - hello-world
+        - check-plan
+        - check-issue
         - find-decisions
         - capture-decisions
+        - hello-world
   action:
-    - key: hello-world
-      name: Precedent hello world
-      function: helloWorld
+    - key: check-issue
+      name: Check issue against past decisions
+      function: checkIssue
       actionVerb: GET
-      description: Checks that Precedent is installed and reachable, and echoes a short message back.
+      description: >-
+        Checks a Jira issue's summary and description against the team's recorded decisions, and
+        returns any conflicts with a reason and a link to the source. Uses the open issue when no
+        key is given.
       inputs:
-        message:
-          title: Message
+        issueKey:
+          title: Issue key
           type: string
           required: false
-          description: Optional text to echo back
+          description: Jira issue key, such as PAY-42. Leave empty to use the issue being viewed.
+    - key: check-plan
+      name: Check plan against past decisions
+      function: checkPlan
+      actionVerb: GET
+      description: >-
+        Checks a plan or pull request description against the team's recorded decisions. Call it
+        before adding dependencies, services or infrastructure. Returns conflicts with reasons and
+        source links.
+      inputs:
+        text:
+          title: Plan
+          type: string
+          required: true
+          description: The plan or change, in plain text. Include the technologies it uses.
+        title:
+          title: Title
+          type: string
+          required: false
+          description: A short name for the change
     - key: find-decisions
-      name: Find decisions
+      name: What did we decide
       function: findDecisions
       actionVerb: GET
       description: >-
-        Searches decisions the team has already made. Use before proposing or changing architecture,
-        dependencies or conventions. Active decisions are in force.
+        Finds the decisions the team has made about a topic, most relevant first, each with its
+        reason, date, status and source link.
       inputs:
-        text:
-          title: Text
-          type: string
-          required: false
-          description: Words that must all appear in the decision. One or two keywords work best.
-        scopeTag:
+        topic:
           title: Topic
           type: string
-          required: false
-          description: A technology, service or component, such as redis
+          required: true
+          description: A short topic, such as caching, database or public API
         status:
           title: Status
           type: string
           required: false
           description: active, superseded or contested. Leave empty for all.
+    - key: index-decisions
+      name: Index decision pages
+      function: indexDecisions
+      actionVerb: CREATE
+      description: >-
+        Reads every Confluence page and Jira issue labelled decision or adr that the user can see,
+        and saves the decisions in them. Unchanged sources are skipped. Safe to repeat.
     - key: capture-decisions
       name: Capture decisions
       function: captureDecisions
@@ -67,6 +118,25 @@ modules:
           type: string
           required: true
           description: Confluence page URL or ID, or Jira issue URL or key
+    - key: hello-world
+      name: Precedent hello world
+      function: helloWorld
+      actionVerb: GET
+      description: Checks that Precedent is installed and reachable, and echoes a short message back.
+      inputs:
+        message:
+          title: Message
+          type: string
+          required: false
+          description: Optional text to echo back
+  jira:issuePanel:
+    - key: precedent-issue-panel
+      resource: issue-panel
+      resolver:
+        function: issuePanelResolver
+      render: native
+      title: Past decisions
+      icon: resource:icons;decision.svg
   sql:
     - key: main
       engine: mysql
@@ -90,22 +160,40 @@ modules:
       queue: schema-migrations
       function: runMigrations
   function:
-    - key: helloWorld
-      handler: index.helloWorld
+    - key: checkIssue
+      handler: index.checkIssueAction
+      timeoutSeconds: 55
+    - key: checkPlan
+      handler: index.checkPlanAction
+      timeoutSeconds: 55
     - key: findDecisions
-      handler: index.findDecisions
+      handler: index.findDecisionsAction
+    - key: indexDecisions
+      handler: index.indexDecisionsAction
+      timeoutSeconds: 55
     - key: captureDecisions
       handler: index.captureDecisions
+      timeoutSeconds: 55
+    - key: helloWorld
+      handler: index.helloWorld
+    - key: issuePanelResolver
+      handler: index.issuePanelResolver
       timeoutSeconds: 55
     - key: enqueueMigrations
       handler: index.enqueueMigrations
     - key: runMigrations
       handler: index.runMigrations
       timeoutSeconds: 900
+resources:
+  - key: issue-panel
+    path: src/frontend/issue-panel.tsx
+  - key: icons
+    path: static/icons
 permissions:
   scopes:
     - read:page:confluence
     - read:jira-work
+    - search:confluence
 app:
   # Needed for apps with a rovo:mcp module from 5 January 2027, but the schema in Forge CLI 16.2.0
   # still rejects it. Uncomment once `forge lint` accepts it.
