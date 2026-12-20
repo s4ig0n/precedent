@@ -63,6 +63,17 @@ describe('checkProposal', () => {
     ]);
   });
 
+  it('replaces decision refs in reasons with source titles', async () => {
+    const judge: Judge = () =>
+      Promise.resolve([
+        { ref: 'D1', verdict: 'conflict', reason: 'D1 rules out Redis, unlike D2 or D7.' },
+      ]);
+    const result = await checkProposal(redisIssue, [redis, postgres], judge);
+    expect(result.findings[0]?.reason).toBe(
+      'ADR-2: No Redis in checkout rules out Redis, unlike ADR-1: Postgres is our primary database or D7.',
+    );
+  });
+
   it('falls back to keywords without claiming a conflict', async () => {
     const result = await checkProposal(redisIssue, [redis, postgres], () =>
       Promise.reject(new Error('quota')),
