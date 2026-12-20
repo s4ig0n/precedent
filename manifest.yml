@@ -52,23 +52,24 @@ modules:
       function: checkIssue
       actionVerb: GET
       description: >-
-        Checks a Jira issue's summary and description against the team's recorded decisions, and
-        returns any conflicts with a reason and a link to the source. Uses the open issue when no
-        key is given.
+        Checks a Jira issue's summary and description against the team's
+        recorded decisions, and returns any conflicts with a reason and a link
+        to the source. Uses the open issue when no key is given.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: false
-          description: Jira issue key, such as PAY-42. Leave empty to use the issue being viewed.
+          description: Jira issue key, such as PAY-42. Leave empty to use the issue being
+            viewed.
     - key: check-plan
       name: Check plan against past decisions
       function: checkPlan
       actionVerb: GET
       description: >-
-        Checks a plan or pull request description against the team's recorded decisions. Call it
-        before adding dependencies, services or infrastructure. Returns conflicts with reasons and
-        source links.
+        Checks a plan or pull request description against the team's recorded
+        decisions. Call it before adding dependencies, services or
+        infrastructure. Returns conflicts with reasons and source links.
       inputs:
         text:
           title: Plan
@@ -85,8 +86,8 @@ modules:
       function: findDecisions
       actionVerb: GET
       description: >-
-        Finds the decisions the team has made about a topic, most relevant first, each with its
-        reason, date, status and source link.
+        Finds the decisions the team has made about a topic, most relevant
+        first, each with its reason, date, status and source link.
       inputs:
         topic:
           title: Topic
@@ -103,15 +104,16 @@ modules:
       function: indexDecisions
       actionVerb: CREATE
       description: >-
-        Reads every Confluence page and Jira issue labelled decision or adr that the user can see,
-        and saves the decisions in them. Unchanged sources are skipped. Safe to repeat.
+        Reads every Confluence page and Jira issue labelled decision or adr that
+        the user can see, and saves the decisions in them. Unchanged sources are
+        skipped. Safe to repeat.
     - key: capture-decisions
       name: Capture decisions
       function: captureDecisions
       actionVerb: CREATE
       description: >-
-        Reads one Confluence page or the comments on one Jira issue, and saves the decisions found.
-        Safe to repeat on the same source.
+        Reads one Confluence page or the comments on one Jira issue, and saves
+        the decisions found. Safe to repeat on the same source.
       inputs:
         source:
           title: Source
@@ -122,7 +124,8 @@ modules:
       name: Precedent hello world
       function: helloWorld
       actionVerb: GET
-      description: Checks that Precedent is installed and reachable, and echoes a short message back.
+      description: Checks that Precedent is installed and reachable, and echoes a
+        short message back.
       inputs:
         message:
           title: Message
@@ -195,14 +198,6 @@ permissions:
     - read:jira-work
     - search:confluence
 app:
-  # Needed for apps with a rovo:mcp module from 5 January 2027, but the schema in Forge CLI 16.2.0
-  # still rejects it. Uncomment once `forge lint` accepts it.
-  # rovo:
-  #   tag: precdnt
-  #   description: Finds past team decisions and checks new plans against them
-  #   keywords: [decisions, precedent, architecture]
-  # One installation spans both products, so they share a single decision database.
-  # The required product cannot be changed once the app has been installed.
   compatibility:
     confluence:
       required: true
@@ -212,3 +207,4 @@ app:
     name: nodejs24.x
     memoryMB: 512
     architecture: arm64
+  id: ari:cloud:ecosystem::app/7ae2c018-2ce3-4bbc-83f0-674d210f6a0e
