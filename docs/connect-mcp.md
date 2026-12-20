@@ -28,7 +28,7 @@ streamable HTTP and OAuth can call. The module and third-party client access are
 | Tool                | Use it to                                                               |
 | ------------------- | ----------------------------------------------------------------------- |
 | `check-plan`        | Check a plan or PR description before starting work. Send it as `text`. |
-| `check-issue`       | Check a Jira issue by key, such as `PAY-7`.                             |
+| `check-issue`       | Check a Jira issue by key, such as `KAN-2`.                             |
 | `find-decisions`    | Look up what the team decided about a `topic`.                          |
 | `capture-decisions` | Read one Confluence page or Jira issue and save its decisions.          |
 | `hello-world`       | Check the connection.                                                   |
