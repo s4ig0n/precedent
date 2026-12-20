@@ -22,6 +22,8 @@ export interface Decision {
   status: DecisionStatus;
   /** Link that opens the source in Confluence or Jira. */
   sourceUrl: string;
+  /** Title of the page, or the issue key and summary, for citing the source by name. */
+  sourceTitle: string;
   sourceType: SourceType;
   /** ID of the earlier decision that this one replaces. */
   supersedes?: string;

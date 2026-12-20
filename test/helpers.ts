@@ -10,6 +10,7 @@ export function storedDecision(overrides: Partial<StoredDecision> = {}): StoredD
     scopeTags: ['checkout', 'redis'],
     status: 'active',
     sourceUrl: 'https://example.atlassian.net/wiki/spaces/ENG/pages/1',
+    sourceTitle: 'ADR-2: No Redis in checkout',
     sourceType: 'confluence_page',
     documentKey: 'confluence:page:1',
     sourceKey: 'confluence:page:1',

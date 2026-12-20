@@ -29,6 +29,7 @@ export async function readConfluencePage(
     ref: `B${index + 1}`,
     sourceKey: key,
     sourceUrl: `${page._links.base ?? ''}${page._links.webui ?? ''}`,
+    sourceTitle: page.title,
     sourceType: passage.isDecision
       ? ('confluence_decision' as const)
       : ('confluence_page' as const),
@@ -47,4 +48,17 @@ function parseBody(page: PageResponse): AdfNode {
   } catch {
     throw new UserFacingError(`Confluence page ${page.id} has content that could not be read.`);
   }
+}
+
+/** IDs of pages labelled as decisions, most recently edited first. */
+export async function findDecisionPages(
+  limit: number,
+  client: ProductClient = userClient,
+): Promise<string[]> {
+  const cql = 'type = page AND label in ("decision", "adr") ORDER BY lastmodified DESC';
+  const result = await readJson<{ results?: { content?: { id?: string } }[] }>(
+    await client.confluence(route`/wiki/rest/api/search?cql=${cql}&limit=${limit}`),
+    'Confluence search',
+  );
+  return (result.results ?? []).flatMap(({ content }) => (content?.id ? [content.id] : []));
 }

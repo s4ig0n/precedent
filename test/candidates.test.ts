@@ -61,7 +61,7 @@ describe('findCandidates', () => {
     expect(await findCandidates(request)).toEqual([]);
 
     vi.mocked(chat).mockResolvedValue(reply());
-    await expect(findCandidates(request)).rejects.toThrow(/structured decisions/);
+    await expect(findCandidates(request)).rejects.toThrow(/record_decisions/);
     expect(chat).toHaveBeenCalledTimes(4);
   });
 

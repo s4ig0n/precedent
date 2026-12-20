@@ -11,6 +11,7 @@ export interface SourceBlock {
   mentions: Record<string, string>;
   sourceKey: string;
   sourceUrl: string;
+  sourceTitle: string;
   sourceType: SourceType;
   author: string | null;
   /** Days the source was written and last edited, as YYYY-MM-DD. */

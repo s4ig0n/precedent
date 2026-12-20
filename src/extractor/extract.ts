@@ -125,6 +125,7 @@ function toDecision(
     scopeTags: normaliseTags(candidate.scopeTags),
     status: candidate.status,
     sourceUrl: block.sourceUrl,
+    sourceTitle: block.sourceTitle,
     sourceType: block.sourceType,
     documentKey,
     sourceKey: block.sourceKey,

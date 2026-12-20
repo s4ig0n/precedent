@@ -51,6 +51,8 @@ export async function readJiraComments(
     if (page.comments.length === 0 || comments.length >= page.total) break;
   }
 
+  const title = `${issue.key}: ${issue.fields.summary ?? ''}`;
+
   // Keyed by issue ID, because the issue key changes when an issue moves project.
   const sourceKeyOf = (comment: CommentResponse) => `jira:comment:${issue.id}:${comment.id}`;
   const blocks: SourceBlock[] = comments
@@ -62,6 +64,7 @@ export async function readJiraComments(
       ref: `B${index + 1}`,
       sourceKey: sourceKeyOf(comment),
       sourceUrl: `${server.baseUrl}/browse/${issue.key}?focusedCommentId=${comment.id}`,
+      sourceTitle: title,
       sourceType: 'jira_comment' as const,
       author: comment.author?.accountId ?? null,
       created: comment.created.slice(0, 10),
@@ -70,8 +73,47 @@ export async function readJiraComments(
 
   return {
     key: `jira:issue:${issue.id}`,
-    title: `${issue.key}: ${issue.fields.summary ?? ''}`,
+    title,
     sourceKeys: comments.map(sourceKeyOf),
     blocks,
   };
+}
+
+export interface IssueText {
+  key: string;
+  summary: string;
+  description: string;
+}
+
+/** Reads an issue's summary and description as plain text. */
+export async function readJiraIssue(
+  issueKey: string,
+  client: ProductClient = userClient,
+): Promise<IssueText> {
+  const issue = await readJson<{
+    key: string;
+    fields: { summary?: string; description?: AdfNode | null };
+  }>(
+    await client.jira(route`/rest/api/3/issue/${issueKey}?fields=summary,description`),
+    `Jira issue ${issueKey}`,
+  );
+  const description = issue.fields.description
+    ? readAdf(issue.fields.description)
+        .map(({ text }) => text)
+        .join('\n')
+    : '';
+  return { key: issue.key, summary: issue.fields.summary ?? '', description };
+}
+
+/** Keys of issues labelled as decisions, most recently updated first. */
+export async function findDecisionIssues(
+  limit: number,
+  client: ProductClient = userClient,
+): Promise<string[]> {
+  const jql = 'labels in (decision, adr) ORDER BY updated DESC';
+  const result = await readJson<{ issues?: { key: string }[] }>(
+    await client.jira(route`/rest/api/3/search/jql?jql=${jql}&fields=summary&maxResults=${limit}`),
+    'Jira search',
+  );
+  return (result.issues ?? []).map(({ key }) => key);
 }

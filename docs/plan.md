@@ -54,5 +54,5 @@ it and move on.
 - **The model is the Forge LLM API.** Content stays inside Atlassian, there are no keys to manage, and
   the app keeps its Runs on Atlassian eligibility. When the model is unavailable, a keyword match
   still runs and says that it is a keyword match.
-- **AI agents' PRs are checked through MCP**: the agent sends its plan or PR description to
+- **Coding agents' PRs are checked through MCP**: the agent sends its plan or PR description to
   `check-plan` before opening the PR. No GitHub integration.

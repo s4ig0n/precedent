@@ -39,4 +39,8 @@ export const MIGRATIONS: readonly Migration[] = [
       processed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     )`,
   },
+  {
+    name: 'v003_add_source_title',
+    statement: `ALTER TABLE decisions ADD COLUMN IF NOT EXISTS source_title VARCHAR(512) NOT NULL DEFAULT ''`,
+  },
 ];

@@ -1,11 +1,5 @@
-import {
-  chat,
-  list,
-  type Message,
-  type ModelDetails,
-  type ToolCall,
-  type ToolSchema,
-} from '@forge/llm';
+import type { ToolCall, ToolSchema } from '@forge/llm';
+import { isRecord, optionalText as text, requestTool, toolArguments } from '../llm/tool-call';
 import { isDecisionStatus, type DecisionStatus } from '../types/decision';
 import type { SourceBlock } from './document';
 
@@ -36,9 +30,6 @@ export interface CandidateRequest {
 }
 
 export type CandidateFinder = (request: CandidateRequest) => Promise<Candidate[]>;
-
-const MAX_ATTEMPTS = 2;
-const MAX_OUTPUT_TOKENS = 16_000;
 
 const INSTRUCTIONS = `You find decisions that a software team has made, in pages and comments from their workspace.
 
@@ -93,45 +84,13 @@ const RECORD_DECISIONS: ToolSchema = {
 };
 
 /** Finds candidate decisions using the Forge LLM API. */
-export const findCandidates: CandidateFinder = async (request) => {
-  const model = await chooseModel();
-  const messages: Message[] = [
-    { role: 'system', content: INSTRUCTIONS },
-    { role: 'user', content: renderRequest(request) },
-  ];
-
-  for (let attempt = 1; ; attempt++) {
-    const response = await chat({
-      model,
-      messages,
-      tools: [RECORD_DECISIONS],
-      tool_choice: 'auto',
-      max_completion_tokens: MAX_OUTPUT_TOKENS,
-    });
-    const { input_tokens: input, output_tokens: output } = response.usage ?? {};
-    console.log(`Extraction used ${input ?? '?'} input and ${output ?? '?'} output tokens`);
-    try {
-      return parseCandidates(response.choices.flatMap((choice) => choice.message.tool_calls ?? []));
-    } catch (error) {
-      if (attempt >= MAX_ATTEMPTS) throw error;
-    }
-  }
-};
-
-/** Uses PRECEDENT_MODEL if it is set, otherwise the cheapest active model. */
-async function chooseModel(): Promise<string> {
-  const configured = process.env.PRECEDENT_MODEL?.trim();
-  if (configured) return configured;
-
-  const price = ({ pricing }: ModelDetails) =>
-    pricing.inputCreditsPerMillionTokens + pricing.outputCreditsPerMillionTokens;
-  const { models } = await list();
-  const [cheapest] = models
-    .filter((model) => model.status === 'active')
-    .sort((a, b) => price(a) - price(b));
-  if (!cheapest) throw new Error('No active language model is available to this app');
-  return cheapest.model;
-}
+export const findCandidates: CandidateFinder = (request) =>
+  requestTool({
+    system: INSTRUCTIONS,
+    user: renderRequest(request),
+    tool: RECORD_DECISIONS,
+    parse: parseCandidates,
+  });
 
 export function renderRequest({ title, blocks, known }: CandidateRequest): string {
   const passages = blocks.map(
@@ -148,16 +107,10 @@ export function renderRequest({ title, blocks, known }: CandidateRequest): strin
 
 /** Validates model output. Throws if there is no usable call, and skips malformed entries. */
 export function parseCandidates(toolCalls: ToolCall[]): Candidate[] {
-  const call = toolCalls.find(({ function: fn }) => fn.name === 'record_decisions');
-  if (!call) throw new Error('The model did not return any structured decisions');
-
-  // Typed as an object, but accept the JSON text that many chat APIs return here.
-  const raw: unknown = call.function.arguments;
-  const input: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  if (!isRecord(input) || !Array.isArray(input.decisions)) {
+  const { decisions } = toolArguments(toolCalls, 'record_decisions');
+  if (!Array.isArray(decisions))
     throw new Error('The model returned decisions in an unexpected shape');
-  }
-  return input.decisions.map(parseCandidate).filter((candidate) => candidate !== undefined);
+  return decisions.map(parseCandidate).filter((candidate) => candidate !== undefined);
 }
 
 function parseCandidate(value: unknown): Candidate | undefined {
@@ -177,12 +130,4 @@ function parseCandidate(value: unknown): Candidate | undefined {
     status: isDecisionStatus(value.status) ? value.status : 'active',
     supersedes: text(value.supersedes),
   };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function text(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }

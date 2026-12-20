@@ -3,18 +3,19 @@
 The record every part of Precedent reads and writes. The type lives in
 [`src/types/decision.ts`](../src/types/decision.ts); change both files together.
 
-| Field        | Type                                                       | Notes                                                                                  |
-| ------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `id`         | string                                                     | 64 hex characters derived from the source and its wording. Treat it as opaque.         |
-| `statement`  | string                                                     | What was decided, as one self-contained sentence.                                      |
-| `rationale`  | string                                                     | Why. Empty string when the source gives no reason.                                     |
-| `owner`      | string or null                                             | Atlassian account ID, not a display name. Defaults to the author of the source.        |
-| `date`       | string                                                     | `YYYY-MM-DD`. The date stated in the source, otherwise the day the source was written. |
-| `scopeTags`  | string[]                                                   | Lowercase kebab-case topics, sorted and unique. May be empty.                          |
-| `status`     | `active`, `superseded` or `contested`                      | See below.                                                                             |
-| `sourceUrl`  | string                                                     | Opens the source page or comment.                                                      |
-| `sourceType` | `confluence_page`, `confluence_decision` or `jira_comment` | `confluence_decision` is an explicit decision item; `confluence_page` is prose.        |
-| `supersedes` | string, optional                                           | ID of the earlier decision this one replaces. Absent when there is none.               |
+| Field         | Type                                                       | Notes                                                                                  |
+| ------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `id`          | string                                                     | 64 hex characters derived from the source and its wording. Treat it as opaque.         |
+| `statement`   | string                                                     | What was decided, as one self-contained sentence.                                      |
+| `rationale`   | string                                                     | Why. Empty string when the source gives no reason.                                     |
+| `owner`       | string or null                                             | Atlassian account ID, not a display name. Defaults to the author of the source.        |
+| `date`        | string                                                     | `YYYY-MM-DD`. The date stated in the source, otherwise the day the source was written. |
+| `scopeTags`   | string[]                                                   | Lowercase kebab-case topics, sorted and unique. May be empty.                          |
+| `status`      | `active`, `superseded` or `contested`                      | See below.                                                                             |
+| `sourceUrl`   | string                                                     | Opens the source page or comment.                                                      |
+| `sourceTitle` | string                                                     | Page title, or `KEY: summary` for an issue. Use it to cite the source by name.         |
+| `sourceType`  | `confluence_page`, `confluence_decision` or `jira_comment` | `confluence_decision` is an explicit decision item; `confluence_page` is prose.        |
+| `supersedes`  | string, optional                                           | ID of the earlier decision this one replaces. Absent when there is none.               |
 
 ## Status
 
@@ -37,6 +38,7 @@ processing the older source again does not bring it back.
   "scopeTags": ["caching", "checkout", "redis"],
   "status": "active",
   "sourceUrl": "https://example.atlassian.net/wiki/spaces/ENG/pages/123/Checkout+caching",
+  "sourceTitle": "ADR-2: No Redis in checkout",
   "sourceType": "confluence_decision"
 }
 ```
