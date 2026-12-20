@@ -10,7 +10,7 @@ Your team already decided. Precedent makes sure new tickets and coding agents kn
 
 ## Inspiration
 
-Every team we have worked on has the same problem. A decision gets made carefully, with a good
+Every team I have worked on has the same problem. A decision gets made carefully, with a good
 reason, and written up in Confluence. Months later a ticket arrives that quietly undoes it, and
 nobody notices until review, or until production. Coding agents make this worse. They are quick and
 confident, and they have never read the page where the team said no.
@@ -29,7 +29,7 @@ Precedent is decision memory for software teams, built on Forge.
 - **Keeps coding agents in line.** The same checks are exposed as MCP tools, so an agent can call
   `check-plan` before it builds, and change its plan when it would break a decision.
 
-## How we built it
+## How I built it
 
 - **Forge** for everything: a `rovo:agent` with five actions, a `rovo:mcp` server exposing the same
   actions as tools, a UI Kit `jira:issuePanel`, and Forge SQL for storage.
@@ -45,25 +45,25 @@ Precedent is decision memory for software teams, built on Forge.
 - TypeScript throughout, with unit tests and storage tests that run against TiDB, the engine behind
   Forge SQL, in CI.
 
-## Challenges we ran into
+## Challenges I ran into
 
 - Telling a decision apart from discussion. "We should maybe look at Kafka" is not a decision, and a
-  reversal three comments later replaces the first one. We had the model cite passages rather than
-  rewrite them, and treated struck-through decisions as superseded.
+  reversal three comments later replaces the first one. I had the model cite passages rather than
+  rewrite them, and treat struck-through decisions as superseded.
 - Getting the check to stay quiet. A conflict checker that flags everything gets ignored, so it
   reports conflicts only when the proposal goes against a decision, and lists related ones
   separately.
 - Making re-indexing safe. Edited pages, deleted passages and pages someone else cannot see all had
   to be handled without losing or leaking decisions.
 
-## Accomplishments that we are proud of
+## Accomplishments that I am proud of
 
 - One check, three places: the Jira issue, Rovo and a coding agent all use the same code path.
 - A coding agent that changes its own plan because of a decision made months earlier, without anyone
   reviewing it.
 - No external services, no keys to manage, and no data leaving Atlassian.
 
-## What we learned
+## What I learned
 
 The hard part of decision memory is not storage. It is trust: links to the source, honest labels
 when the model is unavailable, and never showing someone a decision they are not allowed to see.
