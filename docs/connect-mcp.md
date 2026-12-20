@@ -23,6 +23,26 @@ streamable HTTP and OAuth can call. The module and third-party client access are
 3. Authenticate when prompted, choose the site where Precedent is installed, and approve.
 4. Ask the client to call the Precedent hello world tool. It should answer "Precedent is connected."
 
+## Tools
+
+| Tool                | Use it to                                                               |
+| ------------------- | ----------------------------------------------------------------------- |
+| `check-plan`        | Check a plan or PR description before starting work. Send it as `text`. |
+| `check-issue`       | Check a Jira issue by key, such as `PAY-7`.                             |
+| `find-decisions`    | Look up what the team decided about a `topic`.                          |
+| `capture-decisions` | Read one Confluence page or Jira issue and save its decisions.          |
+| `hello-world`       | Check the connection.                                                   |
+
+## Make an agent check before it builds
+
+Add this to the agent's project instructions, such as `AGENTS.md`:
+
+```text
+Before you add a dependency, service or piece of infrastructure, or change architecture, call the
+Precedent check-plan tool with your plan. If it reports a conflict, follow the decision and say which
+one you followed, or stop and ask before going against it.
+```
+
 `forge logs` shows invocations and errors.
 
 ## If it does not work

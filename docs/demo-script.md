@@ -1,36 +1,88 @@
-# 60-second demo script, v0
+# Demo script (4:30)
 
-**The point:** the same task and the same coding agent, with and without the team's memory.
+**The story:** a team made decisions months ago. New work keeps going against them, because nobody
+remembers and coding agents never knew. Precedent reads the decisions where the team already writes
+them, and checks new work against them in Jira, in Rovo and inside a coding agent.
 
-**The decision:** on 3 October the team decided not to add Redis to checkout. It is recorded as a
-decision on a Confluence page.
+**Before recording:** create the [seed content](seed/README.md), run "Index our decision pages" once,
+and connect the coding agent to the MCP server. Use a clean browser profile at 1440 x 900, with the
+sidebar collapsed.
 
-**The task, word for word in both runs:** "Checkout is slow. Cache the price lookups."
+## 0:00 to 0:25 · The problem
 
-| Time      | On screen                                                                                                            | Voice-over                                                                                       |
-| --------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 0:00-0:07 | The Confluence page. Zoom in on the decision: "Do not add Redis to checkout", 3 October.                             | "In October, this team decided not to add Redis to checkout. Their coding agent has no idea."    |
-| 0:07-0:12 | Split screen. Left: "Without Precedent". Right: "With Precedent". The same prompt is entered in both.                | "Same agent, same task."                                                                         |
-| 0:12-0:25 | Left: the agent adds a Redis client and a container, then opens a pull request.                                      | "On its own, it does the obvious thing. It adds Redis, and opens a pull request."                |
-| 0:25-0:33 | Left: the Precedent check fails. "Conflicts with a decision from 3 October", with a link to the page.                | "Precedent blocks it, and links to the decision it breaks. But that work is already wasted."     |
-| 0:33-0:47 | Right: the agent calls `find-decisions` with "redis". The 3 October decision comes back. The plan changes on screen. | "With Precedent connected, the agent checks first. It finds the decision, and changes its plan." |
-| 0:47-0:54 | Right: the new plan uses the Postgres cache table and cites the decision. The check passes.                          | "Now it uses the Postgres cache the team agreed on, and says why."                               |
-| 0:54-1:00 | Both results side by side, then the Precedent logo.                                                                  | "Precedent. Your team already decided. Now your tools know."                                     |
+**Screen:** the Engineering space, with the three ADR pages in the sidebar. Open ADR-2: No Redis in
+checkout, and point at the decision and its date.
 
-## What has to be ready
+**Say:** "Teams make good decisions and then lose them. This one, from 3 October, says no Redis in
+checkout, because nobody can run it on call. Two months later someone files a ticket to add Redis.
+And when a coding agent picks it up, it has never seen this page."
 
-| Needed                                                                         | State                                                        |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Page read and decision saved (`capture-decisions`)                             | Built. Not yet run on a live site.                           |
-| Agent looks up decisions over MCP (`find-decisions`)                           | Built. Not yet run on a live site.                           |
-| Pull request check that blocks on a conflict (0:25 and 0:47)                   | **Not built.** Without it, the left-hand side has no ending. |
-| The 3 October page and a small checkout repository with a Postgres cache table | Seed data, not started here.                                 |
+## 0:25 to 1:10 · Indexing
+
+**Screen:** open Rovo, choose the Precedent agent, and click the starter "Index our decision pages".
+Wait for the answer that reads the labelled pages and the decision issue.
+
+**Say:** "Precedent reads pages and issues labelled decision or ADR, as you, so it only sees what you
+can see. A model picks out the passages that state decisions, and each one is saved with its reason,
+owner, date and a link back to the exact page."
+
+**Screen:** ask "What did we decide about the public API?"
+
+**Say:** "It knows that the GraphQL decision was struck out and replaced by REST in November, so it
+answers with the current rule and shows the old one as history."
+
+## 1:10 to 2:10 · The Jira issue panel
+
+**Screen:** open issue 2, "Speed up checkout price lookups". The **Past decisions** panel is open on
+the right and shows the conflict with ADR-2, its reason and the link.
+
+**Say:** "Here is the ticket. Before anyone writes code, the issue itself says it conflicts with
+ADR-2, explains why in one sentence, and links to the page. That is a five second read instead of a
+week of work that gets rejected in review."
+
+**Screen:** click the ADR-2 link to show it opens the page. Go back. Open issue 4, "Fix typo on the
+login page", and show "No conflicts with the 6 decisions on record."
+
+**Say:** "And it stays quiet when there is nothing to say. A typo fix is just a typo fix."
+
+**Screen:** open issue 3, "Store order events in MongoDB", to show the conflict with ADR-1.
+
+## 2:10 to 2:40 · Asking the agent in Jira
+
+**Screen:** on issue 2, open Rovo and ask "Check this issue against past decisions".
+
+**Say:** "The same check is a Rovo action, so anyone can ask from wherever they are, and the agent
+picks up the issue they are looking at."
+
+## 2:40 to 4:00 · A coding agent with Precedent
+
+**Screen:** a terminal in a small checkout repository, with the coding agent connected to Precedent
+over MCP. Show the one line in `AGENTS.md` asking it to check plans with Precedent.
+
+**Say:** "Now the part that matters most as agents write more of our code. This agent is connected to
+Precedent's MCP server. Its only instruction is to check its plan before it builds."
+
+**Screen:** give it issue 2's task: "Checkout is slow at peak. Add a caching layer for price lookups."
+Show it calling `check-plan` with a plan that adds Redis, the conflict coming back, and the plan
+changing to the Postgres `price_cache` table, citing ADR-2.
+
+**Say:** "Its first plan adds Redis. Precedent answers that this conflicts with ADR-2 and why. The
+agent changes course and uses the Postgres cache table the team agreed on, and says which decision
+it followed. Nobody had to catch it in review."
+
+## 4:00 to 4:30 · Close
+
+**Screen:** the three surfaces side by side: the issue panel, Rovo, and the agent's plan.
+
+**Say:** "Precedent turns the decisions your team already writes down into something every new
+ticket and every coding agent checks against. It runs entirely on Forge, it reads as you, and it
+never shows a decision from a page you cannot open."
 
 ## Recording notes
 
-- Record the runs for real, then cut the waiting. Do not stage the agent's output.
-- The right-hand agent needs a standing instruction in its project settings to look up past decisions
-  before it plans. Show that for a moment if there is room, so that the comparison is fair.
-- Run each side five times beforehand. If the left-hand agent does not reliably pick Redis, change the
-  task wording, and use the same wording on both sides.
-- Keep the page's decision date and the date in the failed check identical on screen.
+- Record each part for real and cut the waiting. Do not stage tool output.
+- Rehearse the coding agent part five times. If its first plan does not pick Redis, make the task
+  wording more specific, and keep it the same for the recording.
+- If the model is slow during recording, the panel shows a short checking state. Cut it, do not
+  speed it up.
+- Keep the issue panel open in the Jira issue view before recording, so it loads with the page.
