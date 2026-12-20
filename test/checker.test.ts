@@ -85,6 +85,9 @@ describe('checkProposal', () => {
       storedDecision({
         id: String(index).padStart(64, '0'),
         statement: `Rule ${index} about billing`,
+        rationale: '',
+        scopeTags: ['billing'],
+        sourceTitle: 'Billing',
       }),
     );
     const judge = vi.fn<Judge>(() => Promise.resolve([]));
